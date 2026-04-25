@@ -1,0 +1,22 @@
+::Geography:: What is the capital of France? {
+  =Paris
+  ~London
+  ~Berlin
+  ~Rome
+}
+
+::Math:: What is 2+2? {#4}
+
+::Science:: Is water a liquid at room temperature? {T}
+
+::Multiple Answer:: Which of these are colors? {
+  =Red
+  ~Angry
+  =Blue
+  ~Sad
+}
+
+::Short Answer:: What is the smallest prime number? {
+  =2
+  =two
+}

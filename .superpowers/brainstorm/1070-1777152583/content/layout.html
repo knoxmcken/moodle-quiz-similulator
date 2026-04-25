@@ -1,0 +1,86 @@
+<h2>Quiz Simulator Layout</h2>
+<p class="subtitle">Which overall layout feels right for the simulator?</p>
+
+<div class="cards">
+
+  <div class="card" data-choice="a" onclick="toggleSelect(this)">
+    <div class="card-image">
+      <div class="mockup" style="margin:0;border-radius:4px;">
+        <div class="mockup-header" style="font-size:11px;">Quiz Simulator</div>
+        <div class="mockup-body" style="padding:8px;">
+          <div class="mock-nav" style="font-size:10px;margin-bottom:8px;">📄 quiz.gift &nbsp;|&nbsp; Format: GIFT &nbsp;|&nbsp; ● Live</div>
+          <div style="background:#f0f4ff;border-radius:4px;padding:8px;margin-bottom:6px;font-size:10px;">
+            <strong>Q1.</strong> What is the capital of France?<br>
+            <div style="margin-top:4px;">○ London &nbsp; ● Paris &nbsp; ○ Berlin &nbsp; ○ Rome</div>
+          </div>
+          <div style="background:#f0f4ff;border-radius:4px;padding:8px;font-size:10px;">
+            <strong>Q2.</strong> What is 2 + 2?<br>
+            <div style="margin-top:4px;"><input class="mock-input" style="width:60px;font-size:10px;" placeholder="answer"/></div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="card-body">
+      <h3>A — Clean Quiz View</h3>
+      <p>Full-width rendered quiz. Status bar at top shows file name, format, and live indicator. Simple and focused.</p>
+    </div>
+  </div>
+
+  <div class="card" data-choice="b" onclick="toggleSelect(this)">
+    <div class="card-image">
+      <div class="mockup" style="margin:0;border-radius:4px;">
+        <div class="mockup-header" style="font-size:11px;">Quiz Simulator</div>
+        <div class="mockup-body" style="padding:8px;">
+          <div style="display:flex;gap:6px;">
+            <div style="flex:1;background:#1e1e1e;border-radius:4px;padding:6px;font-size:9px;color:#ccc;font-family:monospace;">
+              ::Q1:: What is the<br>
+              capital of France?{<br>
+              &nbsp;=Paris<br>
+              &nbsp;~London<br>
+              }<br><br>
+              ::Q2:: 2+2={#4}
+            </div>
+            <div style="flex:1;background:#f0f4ff;border-radius:4px;padding:6px;font-size:9px;">
+              <strong>Q1.</strong> Capital of France?<br>
+              ○ Paris ○ London<br><br>
+              <strong>Q2.</strong> 2+2=?<br>
+              <input class="mock-input" style="width:40px;font-size:9px;" placeholder="#"/>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="card-body">
+      <h3>B — Split View (Source + Preview)</h3>
+      <p>Left: raw file source. Right: rendered quiz. Useful for authoring — see your edits and the output side by side.</p>
+    </div>
+  </div>
+
+  <div class="card" data-choice="c" onclick="toggleSelect(this)">
+    <div class="card-image">
+      <div class="mockup" style="margin:0;border-radius:4px;">
+        <div class="mockup-header" style="font-size:11px;">Quiz Simulator</div>
+        <div class="mockup-body" style="padding:8px;display:flex;gap:6px;">
+          <div style="width:80px;background:#f5f5f5;border-radius:4px;padding:6px;font-size:9px;">
+            <strong style="font-size:10px;">📂 Files</strong><br><br>
+            📄 quiz.gift<br>
+            📄 exam.xml<br>
+            📄 hw.aiken<br><br>
+            <strong style="font-size:10px;">⚙ Settings</strong>
+          </div>
+          <div style="flex:1;background:#f0f4ff;border-radius:4px;padding:6px;font-size:9px;">
+            <strong>Q1.</strong> Capital of France?<br>
+            ○ Paris ○ London<br><br>
+            <strong>Q2.</strong> 2+2=?<br>
+            <input class="mock-input" style="width:40px;font-size:9px;" placeholder="#"/>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="card-body">
+      <h3>C — Sidebar + Quiz Panel</h3>
+      <p>Left sidebar lists recently opened files and settings. Right panel shows the rendered quiz. Good for managing multiple quiz files.</p>
+    </div>
+  </div>
+
+</div>

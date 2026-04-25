@@ -1,0 +1,60 @@
+<h2>Architecture Overview</h2>
+<p class="subtitle">How the components fit together — does this match your expectations?</p>
+
+<div class="section" style="max-width:720px;margin:0 auto;">
+
+  <!-- Browser -->
+  <div style="border:2px solid #6366f1;border-radius:10px;padding:16px;margin-bottom:16px;background:#f8f7ff;">
+    <div class="label" style="color:#6366f1;">Browser (Frontend)</div>
+    <div style="display:flex;gap:12px;margin-top:10px;flex-wrap:wrap;">
+      <div style="flex:1;min-width:140px;background:#fff;border:1px solid #c7d2fe;border-radius:6px;padding:10px;font-size:12px;">
+        <strong>📝 Source Panel</strong><br>
+        <span style="color:#666;">CodeMirror editor<br>Syntax highlighting<br>Edit in-browser OR<br>watch external saves</span>
+      </div>
+      <div style="flex:1;min-width:140px;background:#fff;border:1px solid #c7d2fe;border-radius:6px;padding:10px;font-size:12px;">
+        <strong>👁 Preview Panel</strong><br>
+        <span style="color:#666;">Rendered quiz questions<br>Toggle: Preview / Student<br>Answer checking in<br>Student mode</span>
+      </div>
+      <div style="flex:1;min-width:140px;background:#fff;border:1px solid #c7d2fe;border-radius:6px;padding:10px;font-size:12px;">
+        <strong>📂 File Picker</strong><br>
+        <span style="color:#666;">Browse/drag-drop to<br>open quiz files<br>(fallback to CLI arg)</span>
+      </div>
+    </div>
+    <div style="text-align:center;font-size:11px;color:#888;margin-top:10px;">↕ WebSocket (ws://localhost)</div>
+  </div>
+
+  <!-- Arrow -->
+  <div style="text-align:center;font-size:22px;color:#6366f1;margin:-6px 0;">⇅</div>
+
+  <!-- Server -->
+  <div style="border:2px solid #059669;border-radius:10px;padding:16px;margin-top:8px;background:#f0fdf4;">
+    <div class="label" style="color:#059669;">FastAPI Server (Python)</div>
+    <div style="display:flex;gap:12px;margin-top:10px;flex-wrap:wrap;">
+      <div style="flex:1;min-width:140px;background:#fff;border:1px solid #a7f3d0;border-radius:6px;padding:10px;font-size:12px;">
+        <strong>🔌 WebSocket Handler</strong><br>
+        <span style="color:#666;">Push parsed quiz on<br>file change<br>Receive in-browser edits<br>Save to disk</span>
+      </div>
+      <div style="flex:1;min-width:140px;background:#fff;border:1px solid #a7f3d0;border-radius:6px;padding:10px;font-size:12px;">
+        <strong>👀 File Watcher</strong><br>
+        <span style="color:#666;">watchdog library<br>Detects saves from<br>external editor<br>Triggers re-parse</span>
+      </div>
+      <div style="flex:1;min-width:140px;background:#fff;border:1px solid #a7f3d0;border-radius:6px;padding:10px;font-size:12px;">
+        <strong>🔍 Parser Module</strong><br>
+        <span style="color:#666;">Auto-detect format<br>GIFT · Aiken · XML<br>→ normalized JSON<br>+ error reporting</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Disk -->
+  <div style="text-align:center;font-size:11px;color:#888;margin:8px 0;">↕ File I/O</div>
+  <div style="border:2px solid #d97706;border-radius:10px;padding:12px;background:#fffbeb;text-align:center;font-size:13px;">
+    <strong>💾 Quiz Files on Disk</strong> &nbsp;—&nbsp; <span style="color:#666;">.gift &nbsp;·&nbsp; .txt (Aiken) &nbsp;·&nbsp; .xml (Moodle) &nbsp;·&nbsp; .txt (other)</span>
+  </div>
+
+  <!-- Data flow note -->
+  <div style="margin-top:16px;background:#f1f5f9;border-radius:6px;padding:12px;font-size:12px;color:#444;">
+    <strong>Data flow:</strong> File save on disk → watchdog detects → parser runs → WebSocket pushes JSON to browser → preview panel re-renders.
+    In-browser edit → WebSocket sends text to server → server writes to disk → watcher fires (debounced) → re-render.
+  </div>
+
+</div>

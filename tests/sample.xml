@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<quiz>
+  <question type="multichoice">
+    <name>
+      <text>Geography</text>
+    </name>
+    <questiontext format="html">
+      <text>What is the capital of France?</text>
+    </questiontext>
+    <answer fraction="100">
+      <text>Paris</text>
+    </answer>
+    <answer fraction="0">
+      <text>London</text>
+    </answer>
+    <answer fraction="0">
+      <text>Berlin</text>
+    </answer>
+  </question>
+  <question type="numerical">
+    <name>
+      <text>Math</text>
+    </name>
+    <questiontext format="html">
+      <text>What is 2+2?</text>
+    </questiontext>
+    <answer fraction="100">
+      <text>4</text>
+      <tolerance>0</tolerance>
+    </answer>
+  </question>
+  <question type="truefalse">
+    <name>
+      <text>Science</text>
+    </name>
+    <questiontext format="html">
+      <text>Is Paris the capital of France?</text>
+    </questiontext>
+    <answer fraction="100">
+      <text>True</text>
+    </answer>
+    <answer fraction="0">
+      <text>False</text>
+    </answer>
+  </question>
+</quiz>

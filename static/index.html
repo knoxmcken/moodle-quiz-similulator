@@ -1,0 +1,663 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Moodle Quiz Simulator</title>
+
+    <!-- CodeMirror CSS -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.2/codemirror.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.2/theme/default.min.css">
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: #f5f5f5;
+            color: #333;
+        }
+
+        .container {
+            display: flex;
+            flex-direction: column;
+            height: 100vh;
+        }
+
+        /* Status bar */
+        .status-bar {
+            background: #fff;
+            border-bottom: 1px solid #ddd;
+            padding: 10px 16px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .status-bar .file-info {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex: 1;
+            min-width: 200px;
+        }
+
+        .status-bar .file-name {
+            font-weight: 500;
+            color: #333;
+        }
+
+        .format-badge {
+            background: #e0f2fe;
+            color: #0369a1;
+            padding: 2px 8px;
+            border-radius: 4px;
+            font-size: 12px;
+            font-weight: 500;
+        }
+
+        .live-indicator {
+            display: inline-block;
+            width: 8px;
+            height: 8px;
+            background: #22c55e;
+            border-radius: 50%;
+        }
+
+        .mode-toggle {
+            display: flex;
+            gap: 4px;
+            background: #f0f0f0;
+            padding: 4px;
+            border-radius: 4px;
+        }
+
+        .mode-btn {
+            padding: 4px 12px;
+            border: none;
+            background: transparent;
+            cursor: pointer;
+            font-size: 13px;
+            border-radius: 3px;
+            transition: all 0.2s;
+        }
+
+        .mode-btn.active {
+            background: #fff;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+        }
+
+        .file-picker-btn {
+            padding: 6px 12px;
+            background: #0066cc;
+            color: #fff;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 13px;
+            transition: background 0.2s;
+        }
+
+        .file-picker-btn:hover {
+            background: #0052a3;
+        }
+
+        #fileInput {
+            display: none;
+        }
+
+        /* Split view */
+        .split-view {
+            display: flex;
+            flex: 1;
+            min-height: 0;
+            gap: 1px;
+            background: #ddd;
+            padding: 1px;
+        }
+
+        .panel {
+            display: flex;
+            flex-direction: column;
+            background: #fff;
+            flex: 1;
+            min-width: 0;
+            overflow: hidden;
+        }
+
+        .panel-header {
+            padding: 8px 12px;
+            background: #f9f9f9;
+            border-bottom: 1px solid #e0e0e0;
+            font-size: 12px;
+            font-weight: 500;
+            color: #666;
+        }
+
+        .panel-content {
+            flex: 1;
+            overflow: auto;
+            min-height: 0;
+        }
+
+        /* CodeMirror customization */
+        .CodeMirror {
+            font-family: 'Monaco', 'Menlo', 'Ubuntu Mono', monospace;
+            font-size: 13px;
+            height: 100% !important;
+        }
+
+        /* Quiz renderer panel */
+        #quiz-container {
+            padding: 20px;
+        }
+
+        .question {
+            background: #f9f9f9;
+            border: 1px solid #e0e0e0;
+            border-radius: 6px;
+            padding: 16px;
+            margin-bottom: 16px;
+        }
+
+        .question-text {
+            font-weight: 500;
+            margin-bottom: 12px;
+        }
+
+        .answer-option {
+            margin: 8px 0;
+            display: flex;
+            gap: 8px;
+            align-items: center;
+        }
+
+        .answer-option input {
+            cursor: pointer;
+        }
+
+        .answer-option label {
+            cursor: pointer;
+            flex: 1;
+        }
+
+        .answer-input {
+            width: 100%;
+            padding: 8px;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+            font-family: inherit;
+            font-size: 13px;
+        }
+
+        .submit-btn {
+            padding: 8px 16px;
+            background: #0066cc;
+            color: #fff;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            margin-top: 12px;
+            font-size: 13px;
+        }
+
+        .submit-btn:hover {
+            background: #0052a3;
+        }
+
+        /* Error bar */
+        .error-bar {
+            background: #fff3cd;
+            border-top: 1px solid #ddd;
+            padding: 12px 16px;
+            display: none;
+            border-left: 4px solid #ff6b6b;
+            max-height: 120px;
+            overflow-y: auto;
+        }
+
+        .error-bar.active {
+            display: block;
+        }
+
+        .error-item {
+            color: #721c24;
+            font-size: 12px;
+            padding: 4px 0;
+            cursor: pointer;
+        }
+
+        .error-item:hover {
+            text-decoration: underline;
+        }
+
+        .loading {
+            color: #666;
+            padding: 20px;
+            text-align: center;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Status Bar -->
+        <div class="status-bar">
+            <div class="file-info">
+                <span class="file-name" id="fileName">No file loaded</span>
+                <span class="format-badge" id="formatBadge">—</span>
+                <span class="live-indicator"></span>
+            </div>
+            <div class="mode-toggle">
+                <button class="mode-btn active" id="previewMode">Preview</button>
+                <button class="mode-btn" id="studentMode">Student</button>
+            </div>
+            <button class="file-picker-btn" onclick="document.getElementById('fileInput').click()">Open File</button>
+            <input type="file" id="fileInput" accept=".gift,.xml,.txt">
+        </div>
+
+        <!-- Split View -->
+        <div class="split-view">
+            <!-- Source Panel -->
+            <div class="panel">
+                <div class="panel-header">SOURCE</div>
+                <div class="panel-content">
+                    <textarea id="sourceEditor"></textarea>
+                </div>
+            </div>
+
+            <!-- Preview Panel -->
+            <div class="panel">
+                <div class="panel-header">PREVIEW</div>
+                <div class="panel-content" id="quizContainer">
+                    <div class="loading">Open or create a quiz file to begin</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Error Bar -->
+        <div class="error-bar" id="errorBar"></div>
+    </div>
+
+    <!-- CodeMirror JS -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.2/codemirror.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.2/mode/xml/xml.min.js"></script>
+
+    <!-- Renderer -->
+    <script src="/renderer.js"></script>
+
+    <script>
+        let editor = CodeMirror.fromTextArea(document.getElementById('sourceEditor'), {
+            lineNumbers: true,
+            mode: 'null',
+            theme: 'default',
+            indentUnit: 2,
+            tabSize: 2,
+            indentWithTabs: false,
+            lineWrapping: true
+        });
+
+        let ws = null;
+        let currentFile = null;
+        let currentMode = 'preview';
+        let editorChangeTimeout = null;
+        let lastEditorContent = '';
+        let currentQuestions = [];
+        let currentErrors = [];
+
+        function connectWebSocket() {
+            ws = new WebSocket('ws://' + window.location.host + '/ws');
+            ws.onopen = () => {
+                console.log('WebSocket connected');
+                // If there's a current file, load it
+                if (currentFile) {
+                    ws.send(JSON.stringify({
+                        type: 'load',
+                        path: currentFile
+                    }));
+                }
+            };
+            ws.onmessage = (event) => {
+                try {
+                    const msg = JSON.parse(event.data);
+                    if (msg.type === 'update') {
+                        currentQuestions = msg.questions || [];
+                        currentErrors = msg.errors || [];
+                        document.getElementById('formatBadge').textContent = msg.format || 'Unknown';
+                        renderQuiz(currentQuestions, currentErrors);
+                    } else if (msg.type === 'error') {
+                        console.error('Server error:', msg.message);
+                        document.getElementById('errorBar').textContent = msg.message;
+                        document.getElementById('errorBar').classList.add('active');
+                    }
+                } catch (e) {
+                    console.error('Failed to parse WebSocket message:', e);
+                }
+            };
+            ws.onerror = () => {
+                console.error('WebSocket error');
+            };
+            ws.onclose = () => {
+                console.log('WebSocket disconnected, reconnecting in 3s...');
+                setTimeout(connectWebSocket, 3000);
+            };
+        }
+
+        // Connect WebSocket on load
+        connectWebSocket();
+
+        // File picker
+        document.getElementById('fileInput').addEventListener('change', async (e) => {
+            const file = e.target.files[0];
+            if (!file) return;
+
+            try {
+                const content = await file.text();
+                lastEditorContent = content;
+                editor.setValue(content);
+                currentFile = file.name;
+                document.getElementById('fileName').textContent = file.name;
+                detectFormat(file.name);
+
+                if (ws && ws.readyState === WebSocket.OPEN) {
+                    ws.send(JSON.stringify({
+                        type: 'save',
+                        content: content,
+                        filename: file.name
+                    }));
+                }
+            } catch (e) {
+                console.error('Error loading file:', e);
+                alert('Error loading file: ' + e.message);
+            }
+        });
+
+        // Editor changes - debounced
+        editor.on('change', () => {
+            clearTimeout(editorChangeTimeout);
+            editorChangeTimeout = setTimeout(() => {
+                const content = editor.getValue();
+                if (content !== lastEditorContent) {
+                    lastEditorContent = content;
+                    if (ws && ws.readyState === WebSocket.OPEN) {
+                        ws.send(JSON.stringify({
+                            type: 'save',
+                            content: content,
+                            filename: currentFile || 'quiz.gift'
+                        }));
+                    }
+                }
+            }, 500);
+        });
+
+        // Mode toggle
+        document.getElementById('previewMode').addEventListener('click', function() {
+            currentMode = 'preview';
+            document.querySelectorAll('.mode-btn').forEach(btn => btn.classList.remove('active'));
+            this.classList.add('active');
+            renderQuiz(currentQuestions, currentErrors);
+        });
+
+        document.getElementById('studentMode').addEventListener('click', function() {
+            currentMode = 'student';
+            document.querySelectorAll('.mode-btn').forEach(btn => btn.classList.remove('active'));
+            this.classList.add('active');
+            renderQuiz(currentQuestions, currentErrors);
+        });
+
+        function detectFormat(filename) {
+            if (filename.endsWith('.xml')) {
+                document.getElementById('formatBadge').textContent = 'Moodle XML';
+                editor.setOption('mode', 'application/xml');
+            } else if (filename.endsWith('.gift')) {
+                document.getElementById('formatBadge').textContent = 'GIFT';
+                editor.setOption('mode', null);
+            } else if (filename.endsWith('.txt')) {
+                document.getElementById('formatBadge').textContent = 'Text';
+                editor.setOption('mode', null);
+            } else {
+                document.getElementById('formatBadge').textContent = 'Unknown';
+                editor.setOption('mode', null);
+            }
+        }
+
+        function renderQuiz(questions, errors) {
+            const container = document.getElementById('quizContainer');
+            container.innerHTML = '';
+
+            // Handle errors
+            if (errors && errors.length > 0) {
+                const errorBar = document.getElementById('errorBar');
+                errorBar.innerHTML = '';
+                errors.forEach(err => {
+                    const item = document.createElement('div');
+                    item.className = 'error-item';
+                    item.textContent = `⚠ Line ${err.line}: ${err.message}`;
+                    item.onclick = () => {
+                        editor.focus();
+                        editor.setCursor(Math.max(0, err.line - 1), 0);
+                        editor.scrollIntoView({ line: err.line - 1, ch: 0 });
+                    };
+                    errorBar.appendChild(item);
+                });
+                errorBar.classList.add('active');
+            } else {
+                document.getElementById('errorBar').classList.remove('active');
+            }
+
+            // Render questions
+            if (!questions || questions.length === 0) {
+                container.innerHTML = '<div class="loading">Open or create a quiz file to begin</div>';
+                return;
+            }
+
+            questions.forEach((q, idx) => {
+                const qDiv = document.createElement('div');
+                qDiv.className = 'question';
+
+                const title = document.createElement('div');
+                title.className = 'question-text';
+                title.textContent = `Q${idx + 1}. ${q.text}`;
+                qDiv.appendChild(title);
+
+                // Render based on question type
+                switch (q.type) {
+                    case 'multiple_choice':
+                    case 'true_false':
+                        if (q.options) {
+                            q.options.forEach((opt, optIdx) => {
+                                const label = document.createElement('label');
+                                label.className = 'answer-option';
+                                const input = document.createElement('input');
+                                input.type = q.is_multiple_select ? 'checkbox' : 'radio';
+                                input.name = `q${idx}`;
+                                input.value = optIdx;
+                                input.disabled = (currentMode === 'preview');
+                                input.dataset.questionIndex = idx;
+                                input.dataset.optionIndex = optIdx;
+                                label.appendChild(input);
+                                label.appendChild(document.createTextNode(opt.text));
+                                qDiv.appendChild(label);
+                            });
+                        }
+                        break;
+
+                    case 'short_answer':
+                    case 'essay':
+                        const textarea = document.createElement(q.type === 'essay' ? 'textarea' : 'input');
+                        textarea.className = 'answer-input';
+                        textarea.placeholder = q.type === 'essay' ? 'Write your answer here...' : 'Short answer';
+                        textarea.disabled = (currentMode === 'preview');
+                        textarea.dataset.questionIndex = idx;
+                        if (q.type === 'essay') {
+                            textarea.style.minHeight = '100px';
+                            textarea.style.resize = 'vertical';
+                        }
+                        qDiv.appendChild(textarea);
+                        break;
+
+                    case 'numerical':
+                        const numInput = document.createElement('input');
+                        numInput.type = 'number';
+                        numInput.className = 'answer-input';
+                        numInput.placeholder = 'Enter number';
+                        numInput.disabled = (currentMode === 'preview');
+                        numInput.dataset.questionIndex = idx;
+                        numInput.step = 'any';
+                        qDiv.appendChild(numInput);
+                        break;
+
+                    case 'matching':
+                        if (q.options) {
+                            q.options.forEach((opt, optIdx) => {
+                                const div = document.createElement('div');
+                                div.className = 'answer-option';
+                                div.textContent = opt.text;
+                                qDiv.appendChild(div);
+                            });
+                        }
+                        break;
+
+                    case 'cloze':
+                        const div = document.createElement('div');
+                        div.innerHTML = q.text;
+                        qDiv.appendChild(div);
+                        break;
+                }
+
+                container.appendChild(qDiv);
+            });
+
+            // Add submit button for student mode
+            if (currentMode === 'student' && questions.length > 0) {
+                const submitBtn = document.createElement('button');
+                submitBtn.className = 'submit-btn';
+                submitBtn.textContent = 'Submit Answers';
+                submitBtn.onclick = checkAnswers;
+                container.appendChild(submitBtn);
+            }
+        }
+
+        function checkAnswers() {
+            let score = 0;
+            let totalQuestions = currentQuestions.length;
+            const results = [];
+
+            currentQuestions.forEach((q, qIdx) => {
+                let isCorrect = false;
+                let userAnswer = null;
+
+                switch (q.type) {
+                    case 'multiple_choice':
+                    case 'true_false':
+                        const selectedInput = document.querySelector(`input[name="q${qIdx}"]:checked`);
+                        if (selectedInput) {
+                            const optIndex = parseInt(selectedInput.value);
+                            userAnswer = q.options[optIndex]?.text;
+                            isCorrect = q.options[optIndex]?.correct || false;
+                        }
+                        break;
+
+                    case 'short_answer':
+                        const textarea = document.querySelector(`textarea[data-question-index="${qIdx}"]`);
+                        if (textarea) {
+                            userAnswer = textarea.value.trim().toLowerCase();
+                            // Simple exact match checking
+                            if (q.options && q.options.length > 0) {
+                                isCorrect = q.options.some(opt =>
+                                    opt.text.toLowerCase() === userAnswer && opt.correct
+                                );
+                            }
+                        }
+                        break;
+
+                    case 'numerical':
+                        const numInput = document.querySelector(`input[type="number"][data-question-index="${qIdx}"]`);
+                        if (numInput && numInput.value) {
+                            userAnswer = parseFloat(numInput.value);
+                            const correctVal = parseFloat(q.correct_answer || 0);
+                            const tolerance = q.tolerance || 0;
+                            isCorrect = Math.abs(userAnswer - correctVal) <= tolerance;
+                        }
+                        break;
+
+                    case 'essay':
+                        const essayInput = document.querySelector(`textarea[data-question-index="${qIdx}"]`);
+                        userAnswer = essayInput?.value?.trim() || '(no answer)';
+                        // Essays don't auto-grade
+                        isCorrect = false;
+                        break;
+                }
+
+                if (isCorrect) score++;
+                results.push({
+                    question: q.text,
+                    type: q.type,
+                    userAnswer: userAnswer,
+                    correct: isCorrect,
+                    feedback: isCorrect ? '✓ Correct!' : '✗ Incorrect'
+                });
+            });
+
+            // Show results
+            showResults(score, totalQuestions, results);
+        }
+
+        function showResults(score, total, results) {
+            const container = document.getElementById('quizContainer');
+            container.innerHTML = '';
+
+            const resultDiv = document.createElement('div');
+            resultDiv.style.cssText = 'padding: 20px; background: #f0f4ff; border-radius: 8px; margin-bottom: 20px; text-align: center;';
+
+            const percentage = Math.round((score / total) * 100);
+            const color = percentage >= 80 ? '#22c55e' : percentage >= 60 ? '#f59e0b' : '#ef4444';
+
+            resultDiv.innerHTML = `
+                <h2 style="color: ${color}; margin-bottom: 10px;">Score: ${score}/${total} (${percentage}%)</h2>
+                <p style="color: #666;">Review your answers below</p>
+            `;
+            container.appendChild(resultDiv);
+
+            // Show answer feedback
+            results.forEach((r, idx) => {
+                const feedbackDiv = document.createElement('div');
+                feedbackDiv.className = 'question';
+                feedbackDiv.style.borderLeft = `4px solid ${r.correct ? '#22c55e' : '#ef4444'}`;
+
+                const feedbackContent = `
+                    <div style="margin-bottom: 8px;">
+                        <strong style="color: ${r.correct ? '#22c55e' : '#ef4444'};">${r.feedback}</strong>
+                    </div>
+                    <div style="margin-bottom: 8px;">
+                        <strong>Question:</strong> ${r.question}
+                    </div>
+                    ${r.userAnswer ? `<div style="margin-bottom: 8px;">
+                        <strong>Your answer:</strong> ${r.userAnswer}
+                    </div>` : ''}
+                    ${!r.correct && r.type !== 'essay' ? `<div style="color: #666; font-size: 12px;">
+                        Check the question details for the correct answer
+                    </div>` : ''}
+                `;
+
+                feedbackDiv.innerHTML = feedbackContent;
+                container.appendChild(feedbackDiv);
+            });
+
+            // Add retry button
+            const retryBtn = document.createElement('button');
+            retryBtn.className = 'submit-btn';
+            retryBtn.textContent = 'Try Again';
+            retryBtn.onclick = () => {
+                currentMode = 'student';
+                renderQuiz(currentQuestions, currentErrors);
+            };
+            container.appendChild(retryBtn);
+        }
+    </script>
+</body>
+</html>

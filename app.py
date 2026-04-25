@@ -23,6 +23,10 @@ async def startup_event():
 async def root():
     return FileResponse("static/index.html")
 
+@app.get("/renderer.js")
+async def get_renderer():
+    return FileResponse("static/renderer.js")
+
 @app.get("/api/file")
 async def get_file(path: str):
     try:
